@@ -2,6 +2,8 @@
 
 CORPSE FACTORY（《尸体工厂》）的**非官方**简体中文汉化工程源码。
 
+> **仓库地址**：GitLab（主）<https://gitlab.com/wknet1988/corpse-factory-chs-patch> ｜ GitHub 镜像 <https://github.com/wknet1988/CORPSE-FACTORY-CN-lang-pack>
+
 本仓库（源码）包含：英文 → 简体中文的**翻译对照表**、**文本提取 / 注入脚本**、**子集化中文字体**以及工程文档。
 **仓库本身不包含**游戏本体或任何第三方专有二进制文件。但本工程在 **Releases** 中提供**已打好的汉化补丁**（由作者自有正版副本生成的衍生文件：`resources.assets` 已注入中文并内嵌字体、`Elringus.Naninovel.Runtime.dll` 已汉化确认提示），供普通玩家直接下载使用。
 

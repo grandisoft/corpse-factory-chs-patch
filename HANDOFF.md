@@ -402,7 +402,7 @@ print('objects:',n,'| scripts with Chinese:',cn,'|','OK' if n==11600 else 'FAIL'
 
 ## 配音修复（2026-11-26）
 
-- Naninovel 自动配音 ID = ；本作  为空哨兵（）， 是角色 ID 或同为 。译文改写后 hash 变化，需同步重写资源目录中的  地址。
-- 权威构建：（文本注入 + CJK 字体 + 配音地址重映射），依赖 （3939 条）。映射生成脚本： →  →  → 。
-- 验收： 必须 ； 必须「旧 hash 残留 0 / 新 hash 缺失 0」。
-- 配音地址仅在  的 MonoBehaviour pid 9174； 绝不可改。
+- Naninovel 自动配音 ID = `PersistentHexCode(AutoVoiceId + AuthorId + Text)`；本作 `AutoVoiceId` 为空哨兵（`Unassigned`），`AuthorId` 是角色 ID 或同为 `Unassigned`。译文改写后 hash 变化，需同步重写资源目录中的 `Naninovel/Voice/<hash>` 地址。
+- 权威构建：`142_build_voice.py`（文本注入 + CJK 字体 + 配音地址重映射），依赖 `voice_hash_map.json`（3939 条）。映射生成脚本：`140_voice_parse.py` → `139_voice_map_build.py` → `143_voice_fill.py` → `145_voice_last.py`。
+- 验收：`80_verify.py` 必须 `BAD=0`；`144_verify_voice.py` 必须「旧 hash 残留 0 / 新 hash 缺失 0」。
+- 配音地址仅在 `resources.assets` 的 MonoBehaviour pid 9174；`.resS` 绝不可改。

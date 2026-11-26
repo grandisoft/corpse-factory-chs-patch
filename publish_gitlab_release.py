@@ -34,7 +34,7 @@ RELEASE_DESC = (
     "安装只需一步：把压缩包里的 CORPSE FACTORY_Data 文件夹直接解压覆盖到游戏根目录即可"
     "（Steam 库右键游戏 → 属性 → 本地文件 → 浏览，打开游戏目录）。\n\n"
     "包含：\n"
-    "- CORPSE FACTORY_Data/resources.assets：已注入简体中文剧情/UI 文本，并内嵌中文字体\n"
+    "- CORPSE FACTORY_Data/resources.assets：已注入简体中文剧情/UI 文本，并内嵌中文字体；已重建配音地址映射，中文对话仍可播放原声配音\n"
     "- CORPSE FACTORY_Data/Managed/Elringus.Naninovel.Runtime.dll：已汉化「覆盖存档 / 删除存档 / 返回主菜单」确认提示\n"
     "- README.txt：使用与还原说明\n\n"
     "已知说明：引擎确认框按钮文字（Cancel/Delete/Continue）仍为英文——它们是输入动作标识符，"

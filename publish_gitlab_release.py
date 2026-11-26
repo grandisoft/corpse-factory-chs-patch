@@ -100,8 +100,10 @@ asset_url = BASE + up["full_path"]
 print("uploaded:", filename, "->", asset_url, f"({len(fdata)} bytes)")
 
 # 2. (re)create the release
+#    ref：tag 尚不存在时 GitLab 需要知道从哪个分支建 tag
 release_payload = {
     "tag_name": TAG,
+    "ref": "main",
     "name": NAME,
     "description": RELEASE_DESC,
     "assets": {"links": [{

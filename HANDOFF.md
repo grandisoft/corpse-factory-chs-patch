@@ -19,7 +19,7 @@
 **进度：翻译 100% 完成（正文 + 菜单/提示 + 单词短句三类全覆盖），已构建并部署。**
 
 - 译文权威表：`translations_complete.json`（**10,902** 条，含正文 act00b + 短句）
-- 当前部署版：`build_short3/`（正文 + UI 标签 + 371 条短句，47,527,072 字节，`BAD=0`）
+- 当前部署版：`build_final3/`（正文 + UI 标签 + 371 条短句 + 中文字体 + 配音地址重映射，47,519,160 字节，`BAD=0`）。权威构建脚本是 `142_build_voice.py`，不是 `40_build_final.py`。
 - 游戏内实际替换：**33,516**（正文）+ **336**（UI 标签）+ **2,359**（短句槽位）
 
 **三类文本的来源不同，这是本项目最大的坑：**
@@ -188,7 +188,7 @@ Input System 动作名（`Rollback`/`Continue`/`Cancel`）、存档目录名（`
 | 已嵌入中文字体 | 2,784 字（750,824 字节） |
 | 已完成批次 | 全部（序章 Script_Act_00b + batch_001 ~ batch_036 + 短句补注入） |
 | 剩余 | **0**（`{ShinyaRoute}`/`{TomoeRoute}` 路由变量、`@kojikoji` 等用户名、`Ambience-Storm` 音效名按规则保留原文） |
-| 已部署状态 | 游戏内 `resources.assets` 为**完整汉化版**（47,527,072 字节，来自 `build_short3/`），`80_verify.py` 报 `total=11600 script_objects=23 BAD=0`，`60_verify_final.py` 全量命中 **10,598/10,598（100.00%）** |
+| 已部署状态 | 游戏内 `resources.assets` 为**完整汉化版 + 配音修复**（47,519,160 字节，来自 `build_final3/`），`80_verify.py` 报 `total=11600 script_objects=23 BAD=0`，`60_verify_final.py` 全量命中 **10,598/10,598（100.00%）** |
 
 ## 3. 术语表（**必须严格遵守，保证全书一致**）
 
@@ -396,3 +396,13 @@ print('objects:',n,'| scripts with Chinese:',cn,'|','OK' if n==11600 else 'FAIL'
 备份：`Elringus.Naninovel.Runtime.dll.bak_patch`（原版未改）。如确认框还有别的英文，
 先搜 DLL 的 UTF-16 串定位偏移再补，不要动 `Save`/`Load`/`Back`/`Settings` 等子串
 （它们是更大串的一部分，盲目替换会误伤无关引擎文本）。
+
+
+---
+
+## 配音修复（2026-11-26）
+
+- Naninovel 自动配音 ID = ；本作  为空哨兵（）， 是角色 ID 或同为 。译文改写后 hash 变化，需同步重写资源目录中的  地址。
+- 权威构建：（文本注入 + CJK 字体 + 配音地址重映射），依赖 （3939 条）。映射生成脚本： →  →  → 。
+- 验收： 必须 ； 必须「旧 hash 残留 0 / 新 hash 缺失 0」。
+- 配音地址仅在  的 MonoBehaviour pid 9174； 绝不可改。

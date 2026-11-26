@@ -17,7 +17,7 @@ CORPSE FACTORY（《尸体工厂》）的**非官方**简体中文汉化工程�
 
 ## 开箱即用（推荐：下载即玩，无需编译）
 
-如果你只是想玩中文版、不会用 Python，直接去 **Releases** 下载 `CORPSE-FACTORY-CN-patch-v1.0.0.7z`
+如果你只是想玩中文版、不会用 Python，直接去 **Releases** 下载 `CORPSE-FACTORY-CN-patch-v2.0.0.7z`
 （7z 格式，请用 **7-Zip / WinRAR / Windows 11 资源管理器** 解压）：
 
 1. 在 Steam 库右键 **CORPSE FACTORY** → 属性 → 本地文件 → 浏览，打开游戏安装目录
@@ -26,8 +26,12 @@ CORPSE FACTORY（《尸体工厂》）的**非官方**简体中文汉化工程�
    （与游戏原有的 `CORPSE FACTORY_Data` 同级，提示覆盖时选“全部覆盖”）。
 3. 启动游戏，享受中文。
 
-> 还原方法：覆盖前请先自行备份原 `resources.assets` 与 `Elringus.Naninovel.Runtime.dll`；
-> 若已覆盖且未备份，可在 Steam 对该游戏「验证游戏文件的完整性」恢复。
+> **v2.0.0 起需要覆盖 3 个文件**：`resources.assets`、`globalgamemanagers`、
+> `Managed/Elringus.Naninovel.Runtime.dll`。`globalgamemanagers` 里保存着配音资源索引，
+> 缺了它汉化后配音会全部静音。
+> 还原方法：覆盖前请先自行备份这 3 个原文件；若已覆盖且未备份，
+> 可在 Steam 对该游戏「验证游戏文件的完整性」恢复。
+> 中文台词与原声配音已重新匹配，汉化后配音可正常播放。
 > 引擎确认框的按钮（Cancel / Delete / Continue）仍为英文——它们是输入动作标识符，改中文会导致按钮失效，故保留英文。
 
 ---
@@ -39,7 +43,11 @@ CORPSE FACTORY（《尸体工厂》）的**非官方**简体中文汉化工程�
 | `translations_complete.json` | **权威翻译表** `{英文原文: 简体中文}`，约 1.1 万条，构建注入时直接使用。 |
 | `occurrences.json` / `occurrences_v2.json` | 文本在 `resources.assets` 中的定位索引（长度前缀偏移 + pid）。`40_build_final.py` 读 `occurrences.json`，`77_add_translations.py` 读 `occurrences_v2.json`（两者内容相同）。 |
 | `cjk_subset.ttf` | 按译文实际用字从 `simhei.ttf` 子集化得到的中文字体（已嵌入 `resources.assets` 的 `AveriaSerifLibre-Regular`）。 |
-| `40_build_final.py` | **权威注入构建脚本**：读取原始 `resources.assets`，注入译文并嵌入中文字体。 |
+| `40_build_final.py` | 文本注入基础脚本：读取原始 `resources.assets`，注入译文并嵌入中文字体。 |
+| `139_voice_map_build.py` / `140_voice_parse.py` / `143_voice_fill.py` / `145_voice_last.py` | **配音映射生成**：Naninovel 按 `PersistentHexCode("Unassigned" + AuthorId + 译文)` 定位语音，台词改成中文后地址全部改变，需重建「旧 hash → 新 hash」映射（`voice_hash_map.json`）。 |
+| `147_build_voice_catalog_only.py` | **配音重映射（`resources.assets` 侧）**：在已验证的汉化版上改写语音目录项地址，不动文本与字体。 |
+| `149_patch_globalres_tree.py` | **配音重映射（`globalgamemanagers` 侧）**：用 UnityPy typetree 重写 `ResourceManager.m_Container` 里 `naninovel/voice/<hash>` 的 key。必须与 `147` 成对使用。 |
+| `144_verify_voice.py` | 配音地址校验：确认新 hash 已写入、旧地址无残留。 |
 | `76_extract_v2.py` | 全量提取器：扫描所有 MonoBehaviour 对象，抽取显示文本并生成 `occurrences_v2.json`。 |
 | `77_add_translations.py` | 补译脚本：把新增译文合并进 `translations_complete.json`。 |
 | `78_patch_dll.py` | 引擎内置提示补丁：原地等长替换 `Elringus.Naninovel.Runtime.dll` 里 3 条确认提示（覆盖 / 删除存档、返回主菜单）。 |
@@ -79,12 +87,27 @@ pip install UnityPy fonttools
    脚本会：读取 `translations_complete.json` + `occurrences.json` → 注入译文 →
    嵌入 `cjk_subset.ttf` 中文字体 → 将完整 `resources.assets` 写入 `./build_out/`。
 
-3. **部署文本汉化**
-   把 `./build_out/resources.assets` **覆盖**到你的
-   `CORPSE FACTORY/CORPSE FACTORY_Data/resources.assets`。
+3. **重新对应原声配音（v2.0.0 新增，必做）**
+   Naninovel 是用「文本哈希」当语音资源名的：`VoiceId = PersistentHexCode("Unassigned" + AuthorId + 文本)`。
+   台词译成中文后 ID 全变，必须把资源目录与索引一起改名，否则配音全部静音。
+   ```
+   python 139_voice_map_build.py     # 生成 voice_hash_map.json（旧 hash -> 新 hash）
+   python 147_build_voice_catalog_only.py   # 改写 resources.assets 里的语音目录地址
+   python 149_patch_globalres_tree.py       # 改写 globalgamemanagers 里的 ResourceManager key
+   python 144_verify_voice.py               # 校验：旧地址残留 0、新地址缺失 0
+   ```
+   - `147` 的输出在 `build_voicetest2/`，`149` 的输出在 `build_voicetest4/`。
+   - ⚠️ **不要改 AudioClip 的 `m_Name`**：音频对象名改了无效，还会破坏索引，只需改目录/索引里的地址。
+   - 基线说明：`147` 读取 `CORPSE FACTORY_Data/resources.assets.prev_novoice`
+     （即已完成全部文本注入、但尚未重映射配音的那份文件）。请先把它备份出来再运行。
+
+4. **部署文本汉化 + 配音修复**
+   把 `build_voicetest2/resources.assets.prev_novoice` 覆盖为
+   `CORPSE FACTORY_Data/resources.assets`，把 `build_voicetest4/globalgamemanagers.orig`
+   覆盖为 `CORPSE FACTORY_Data/globalgamemanagers`。
    （务必保留同目录的 `resources.assets.resS` 不动。）
 
-4. **汉化引擎内置确认提示**（覆盖 / 删除存档、返回主菜单）
+5. **汉化引擎内置确认提示**（覆盖 / 删除存档、返回主菜单）
    需要你自己的 `Elringus.Naninovel.Runtime.dll` 的一份干净备份 `*.dll.bak_patch`，然后：
    ```
    python 78_patch_dll.py
@@ -93,11 +116,12 @@ pip install UnityPy fonttools
    - ⚠️ **切勿**翻译 `Cancel` / `Delete` / `Continue` 按钮标签——它们同时是引擎的输入动作标识符
      （`Submit.Cancel.Delete.Continue`），改中文会导致按钮无响应。
 
-5. **结构校验（部署前建议）**
+6. **结构校验（部署前硬门槛）**
    ```
    python 80_verify.py
    ```
-   输出 `BAD=0` 表示结构完整、可正常加载。
+   输出 `BAD=0` 表示结构完整、可正常加载。注意：结构校验通过只能证明文件没坏，
+   **仍需实际进游戏跑一段确认配音与存档都正常**再发布。
 
 ---
 
@@ -107,9 +131,19 @@ pip install UnityPy fonttools
   `G:/SteamLibrary/steamapps/common/CORPSE FACTORY/...`。
   应用到你自己的机器时，请相应修改这些常量（或改用 `--in` / 相对路径）。
 - **`.resS` 不可动**：仍有 730+ 对象引用外部 `.resS`，改动/重命名会丢失纹理与音频。
-- **按钮标识符陷阱**：见上方第 4 步。
-- **回滚**：保留 `backup_original/resources.assets`（原版）与 `*.dll.bak_patch`（原版 DLL），
-  出问题直接覆盖回去即可。
+- **`globalgamemanagers` 必须一起改**：配音资源索引在它里面。只替换 `resources.assets`
+  的话，中文文本显示正常但**所有配音静音**（v1.0.0 的坑）。
+- **按钮标识符陷阱**：见上方第 5 步。
+- **回滚**：保留 `backup_original/` 里的 `resources.assets`、`globalgamemanagers`
+  与 `*.dll.bak_patch`（原版 DLL），出问题直接覆盖回去即可。
+
+---
+
+## 版本历史
+
+- **v2.0.0**（2026-11-26）：修复汉化后配音失效。重建配音地址映射，同步改写
+  `resources.assets` 的语音目录与 `globalgamemanagers` 的资源索引；发布包改为 3 个文件。
+- **v1.0.0**（2026-10-29）：首个开箱即用版，文本近乎全覆盖 + 引擎确认提示汉化。
 
 ---
 
@@ -117,6 +151,7 @@ pip install UnityPy fonttools
 
 - 游戏版本：CORPSE FACTORY PC（Unity 2020.3.22f1，Naninovel 引擎）
 - 目标语言：简体中文（UTF-8 注入；显示文本近乎全覆盖，UI / 菜单 / 制作人员 / 引擎提示均已处理）
+- 配音：中文台词已与原声日/英语音重新对应，可正常播放
 
 ---
 

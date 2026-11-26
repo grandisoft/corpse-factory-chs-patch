@@ -13,28 +13,35 @@ Usage:
 import os, sys, json, uuid, urllib.request, urllib.error, urllib.parse
 
 PROJECT = "wknet1988/corpse-factory-chs-patch"
-TAG = "v1.0.0"
-NAME = "CORPSE FACTORY 简体中文汉化补丁 v1.0.0"
+TAG = "v2.0.0"
+NAME = "CORPSE FACTORY 简体中文汉化补丁 v2.0.0（修复配音）"
 ASSET = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                     "release", "CORPSE-FACTORY-CN-patch-v1.0.0.7z")
+                     "release", "CORPSE-FACTORY-CN-patch-v2.0.0.7z")
 BASE = "https://gitlab.com"
 API = BASE + "/api/v4"
 
 PROJECT_DESC = (
     "CORPSE FACTORY（尸体工厂）简体中文汉化补丁（非官方）。"
     "开箱即用：解压覆盖到游戏根目录即可，无需编译或 Python。"
-    "含已注入中文并内嵌字体的 resources.assets，以及已汉化引擎确认提示的 Elringus.Naninovel.Runtime.dll。"
+    "含已注入中文并内嵌字体的 resources.assets、已重映射配音索引的 globalgamemanagers，"
+    "以及已汉化引擎确认提示的 Elringus.Naninovel.Runtime.dll。"
     "下载见 Releases。"
 )
 
 RELEASE_DESC = (
-    "CORPSE FACTORY 简体中文汉化补丁 v1.0.0（开箱即用版，7z 极限压缩）\n\n"
+    "CORPSE FACTORY 简体中文汉化补丁 v2.0.0（开箱即用版，7z 极限压缩）\n\n"
+    "**v2.0.0 修复：汉化后配音失效**——v1.0.0 把台词译成中文后，Naninovel 按文本哈希查找语音"
+    "（`PersistentHexCode(\"Unassigned\" + AuthorId + Text)`），地址对不上导致全部静音。"
+    "本版已重建配音地址映射并同步改写 `resources.assets` 的语音目录与 `globalgamemanagers` 的"
+    "资源索引 key，中文台词可正常播放原声配音。\n\n"
     "本补丁已打好，普通玩家无需编译或 Python 环境，也无需运行任何脚本。压缩包为 7z 格式"
     "（请用 7-Zip / WinRAR / Windows 11 资源管理器解压）。\n\n"
     "安装只需一步：把压缩包里的 CORPSE FACTORY_Data 文件夹直接解压覆盖到游戏根目录即可"
-    "（Steam 库右键游戏 → 属性 → 本地文件 → 浏览，打开游戏目录）。\n\n"
+    "（Steam 库右键游戏 → 属性 → 本地文件 → 浏览，打开游戏目录）。"
+    "**注意需要覆盖 3 个文件**（resources.assets / globalgamemanagers / Managed/Elringus.Naninovel.Runtime.dll）。\n\n"
     "包含：\n"
-    "- CORPSE FACTORY_Data/resources.assets：已注入简体中文剧情/UI 文本，并内嵌中文字体\n"
+    "- CORPSE FACTORY_Data/resources.assets：已注入简体中文剧情/UI 文本，并内嵌中文字体；已重建配音地址\n"
+    "- CORPSE FACTORY_Data/globalgamemanagers：配音资源索引 key 已同步重映射（缺此文件配音会静音）\n"
     "- CORPSE FACTORY_Data/Managed/Elringus.Naninovel.Runtime.dll：已汉化「覆盖存档 / 删除存档 / 返回主菜单」确认提示\n"
     "- README.txt：使用与还原说明\n\n"
     "已知说明：引擎确认框按钮文字（Cancel/Delete/Continue）仍为英文——它们是输入动作标识符，"

@@ -19,7 +19,10 @@
 **进度：翻译 100% 完成（正文 + 菜单/提示 + 单词短句三类全覆盖），已构建并部署。**
 
 - 译文权威表：`translations_complete.json`（**10,902** 条，含正文 act00b + 短句）
-- 当前部署版：`build_short3/`（正文 + UI 标签 + 371 条短句，47,527,072 字节，`BAD=0`）
+- 当前部署版：**v2.0.0**（= `build_short3` 文本 + 配音地址重映射，见 §0.7）
+  - `resources.assets`：`build_voicetest2/resources.assets.prev_novoice`（47,527,072 字节）
+  - `globalgamemanagers`：`build_voicetest4/globalgamemanagers.orig`（657,032 字节）
+  - `resources.assets` 结构校验 `BAD=0`
 - 游戏内实际替换：**33,516**（正文）+ **336**（UI 标签）+ **2,359**（短句槽位）
 
 **三类文本的来源不同，这是本项目最大的坑：**
@@ -172,6 +175,50 @@ Input System 动作名（`Rollback`/`Continue`/`Cancel`）、存档目录名（`
 若 >0，用 `115_deep_context.py "原文"` 看上下文确认词义，改 `translations_complete.json` 后重跑
 `113_rescan.py` → `111_inject_missing.py` 即可。
 
+## 0.7 配音失效修复（2026-11-26，v2.0.0，已人工验收）
+
+> **症状**：v1.0.0 汉化后文本正常，但**所有配音静音**。
+> **根因**：Naninovel 自动配音不是按「台词序号」取音频，而是按**文本哈希**取：
+> `VoiceId = PersistentHexCode(AutoVoiceId + AuthorId + Text)`，
+> 本作 `AutoVoiceId` 为哨兵串 `"Unassigned"`，`AuthorId` 为角色 ID（或同为 `"Unassigned"`）。
+> 台词译成中文后 Text 变了 → hash 全变 → `Resources.Load("Voice/<hash>")` 找不到 → 静音。
+> 而语音资源名（AudioClip 名、资源目录 key）仍是**英文台词算出来的旧 hash**。
+
+> **修复思路**：不改音频、不改 AudioClip 名，只把「资源目录 / 索引里记录的地址」从旧 hash 换成新 hash。
+> 必须**两处一起改**，缺一仍然静音：
+> 1. `resources.assets` 里 pid 9174 的语音目录项（`Naninovel/Voice/<hash>` 字符串）
+> 2. `globalgamemanagers` 里 `ResourceManager.m_Container` 的 key（`naninovel/voice/<hash>`）
+
+构建步骤（都读 `voice_hash_map.json`，共 3939 条旧→新映射）：
+
+```bash
+<python> 138_voice_map.py                # 备选：从映射源生成
+<python> 139_voice_map_build.py          # 生成 voice_hash_map.json
+<python> 147_build_voice_catalog_only.py # -> build_voicetest2/resources.assets.prev_novoice
+<python> 149_patch_globalres_tree.py     # -> build_voicetest4/globalgamemanagers.orig
+<python> 144_verify_voice.py             # 旧 hash 残留 0 / 新 hash 缺失 0
+<python> 80_verify.py                    # BAD=0
+```
+
+**踩过的坑（别再重犯）**
+
+- ❌ **不能从 `backup_original` 全量重建**：`translations_complete.json` 里没有 UI/短句那
+  2,000+ 条补丁译文，重建会丢中文（第一次发布会话就栽在这）。必须在**已验证的汉化版**
+  （`resources.assets.prev_novoice`）上**增量**重映射。
+- ❌ **不能只改 `resources.assets`**：漏掉 `globalgamemanagers` 一样静音。
+- ❌ **不要改 AudioClip 的 `m_Name`**：对照实验证明改名无效且破坏索引，只需改目录/索引。
+- ❌ **`148_patch_globalres.py`（裸字节替换）不可用**：`m_Container` 是 (key, PPtr) 交替结构，
+  PPtr 字节会打断扫描，只替换了一部分 key。必须用 `149` 的 typetree 重写。
+- ⚠️ `80_verify.py` 通过**不等于**游戏可用，发布前必须真人进游戏听配音、读存档。
+
+当前部署组合（三者哈希已核对，并已解包校验发布包一致）：
+
+```
+resources.assets    = build_voicetest2/resources.assets.prev_novoice  (47,527,072 B, md5 5d69b572…)
+globalgamemanagers  = build_voicetest4/globalgamemanagers.orig        (657,032 B,    md5 128f4569…)
+Managed/Elringus.Naninovel.Runtime.dll                                (1,265,152 B,  md5 1dc329a3…)
+```
+
 ## 1. 任务目标
 
 把游戏 **CORPSE FACTORY**（Steam AppID 1414250，Unity 2020.3.22f1 + Naninovel 引擎）
@@ -312,6 +359,11 @@ print('objects:',n,'| scripts with Chinese:',cn,'|','OK' if n==11600 else 'FAIL'
 ## 8. 备份与回滚
 
 - 原版备份：`CORPSE FACTORY_Data/backup_original/`（`resources.assets` + `resources.assets.resS`）
+  - ⚠️ 原版 `globalgamemanagers`（659,988 字节，md5 350af09f…）已备份到
+    `backup_original/globalgamemanagers`（另有副本 `globalgamemanagers.orig`）。
+    v2.0.0 起它也是补丁文件之一，**回滚必须一起还原**，否则配音静音
+  - 原版 DLL 备份：`Managed/Elringus.Naninovel.Runtime.dll.bak_patch`（未汉化）
+- v1.0.0 已发布包备份：`release/CORPSE-FACTORY-CN-patch-v1.0.0.7z`
 - 一键回滚：
   ```
   cp "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/CORPSE FACTORY_Data/backup_original/resources.assets" \
@@ -341,7 +393,13 @@ print('objects:',n,'| scripts with Chinese:',cn,'|','OK' if n==11600 else 'FAIL'
 | `40_build.py` | ⚠️ 旧版，**已废弃**（按 `o["len"]` 算跨度会字节错位 → 进正文闪退），勿用 |
 | `build_final/` | 早期已验证的正文版构建（带 CJK 字体，`BAD=0`） |
 | `build_ui5/` | 菜单/提示标签汉化版（正文 + UI，2,784 字字体） |
-| `build_short3/` | **当前已部署版**（正文 + UI + 371 条短句，47,527,072 字节） |
+| `build_short3/` | 文本/UI/短句三类全覆盖的基础构建（47,527,072 字节，**v2.0.0 的文本基线**） |
+| `build_voicetest2/` | v2.0.0 的 `resources.assets`（配音地址已重映射） |
+| `build_voicetest4/` | v2.0.0 的 `globalgamemanagers`（配音索引 key 已重映射） |
+| `voice_hash_map.json` | 配音「旧 hash → 新 hash」映射（3,939 条），配音修复的核心数据 |
+| `139_voice_map_build.py` / `140_voice_parse.py` | 映射生成 / 从脚本解析 AuthorId 与原配音 hash |
+| `147_build_voice_catalog_only.py` / `149_patch_globalres_tree.py` | 配音重映射：前者改 `resources.assets` 目录，后者改 `globalgamemanagers` 索引 |
+| `144_verify_voice.py` | 配音地址校验（旧残留 0 / 新缺失 0） |
 | `build_final_textonly/` | 兜底纯文本构建（`--skip-font`），字体异常时备用 |
 | `occurrences.json` | 34,383 处文本定位数据（pid/偏移/长度/文本）。**注意：缺 371 条短句** |
 | `missing_locations2.json` | 371 条短句的 2,359 个槽位（`113_rescan.py` 生成） |

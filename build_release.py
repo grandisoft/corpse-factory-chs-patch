@@ -3,36 +3,59 @@
 """Assemble the ready-to-use (drop-in) Chinese patch package.
 
 Pure drop-in: the archive mirrors the game directory layout, so extracting
-into the game root directly overwrites the two patched files. No scripts.
+into the game root directly overwrites the three patched files. No scripts.
 Packaged with 7z -mx9.
+
+v2.0.0 起额外打包 globalgamemanagers —— 它保存 ResourceManager.m_Container 的
+配音资源索引 key；只改 resources.assets 不改它，会导致汉化后配音全部静音。
 """
-import os, shutil, subprocess
+import os, shutil, subprocess, hashlib
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+VERSION = "2.0.0"
 PKG = os.path.join(BASE, "release", "pkg3")
-OUT = os.path.join(BASE, "release", "CORPSE-FACTORY-CN-patch-v1.0.0.7z")
+OUT = os.path.join(BASE, "release", f"CORPSE-FACTORY-CN-patch-v{VERSION}.7z")
 SEVEN_ZIP = r"C:/Program Files/7-Zip/7z.exe"
 GAME_DATA = r"G:/SteamLibrary/steamapps/common/CORPSE FACTORY/CORPSE FACTORY_Data"
+
+FILES = [
+    ("resources.assets", "resources.assets"),
+    ("globalgamemanagers", "globalgamemanagers"),
+    (os.path.join("Managed", "Elringus.Naninovel.Runtime.dll"),
+     os.path.join("Managed", "Elringus.Naninovel.Runtime.dll")),
+]
 
 def w(path, text):
     with open(path, "w", encoding="utf-8", newline="\r\n") as f:
         f.write(text)
 
-# ---- stage mirror layout: only the two patched files + README ----
+def md5(path):
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+# ---- stage mirror layout: only the three patched files + README ----
 if os.path.exists(PKG):
     shutil.rmtree(PKG)
 os.makedirs(os.path.join(PKG, "CORPSE FACTORY_Data", "Managed"))
 
-shutil.copyfile(os.path.join(GAME_DATA, "resources.assets"),
-                os.path.join(PKG, "CORPSE FACTORY_Data", "resources.assets"))
-shutil.copyfile(os.path.join(GAME_DATA, "Managed", "Elringus.Naninovel.Runtime.dll"),
-                os.path.join(PKG, "CORPSE FACTORY_Data", "Managed", "Elringus.Naninovel.Runtime.dll"))
+for src_rel, dst_rel in FILES:
+    src = os.path.join(GAME_DATA, src_rel)
+    dst = os.path.join(PKG, "CORPSE FACTORY_Data", dst_rel)
+    shutil.copyfile(src, dst)
+    print(f"staged {src_rel:38s} md5={md5(src)} size={os.path.getsize(src)}")
 
-README_TXT = """CORPSE FACTORY 简体中文汉化补丁 v1.0.0（开箱即用版）
+README_TXT = """CORPSE FACTORY 简体中文汉化补丁 v2.0.0（开箱即用版）
 ====================================================
 
 本补丁已打好，普通玩家无需任何编译或 Python 环境。压缩包为 7z 格式，
 请用 7-Zip / WinRAR（或 Windows 11 资源管理器）解压。
+
+【v2.0.0 更新】
+- 修复 v1.0.0 汉化后「配音不播放」的问题：中文台词已重新对应原声配音。
+- 需要覆盖的文件由 2 个变为 3 个（新增 globalgamemanagers），请务必三个都覆盖。
 
 【安装方法：直接覆盖到游戏根目录】
 1. 在 Steam 库右键 CORPSE FACTORY -> 属性 -> 本地文件 -> 浏览，
@@ -42,10 +65,12 @@ README_TXT = """CORPSE FACTORY 简体中文汉化补丁 v1.0.0（开箱即用版
 3. 启动游戏，享受中文。
 
 【还原方法】
-- 建议覆盖前先自行备份原 resources.assets 与 Elringus.Naninovel.Runtime.dll。
+- 建议覆盖前先自行备份原 resources.assets、globalgamemanagers 与
+  CORPSE FACTORY_Data/Managed/Elringus.Naninovel.Runtime.dll。
 - 若已覆盖且未备份，可在 Steam 对该游戏“验证游戏文件的完整性”恢复。
 
 【已知说明】
+- 中文台词与原声配音已重新对应，汉化后配音仍可正常播放。
 - 引擎确认框按钮（Cancel / Delete / Continue）仍为英文，刻意为之
   （它们是输入动作标识符，改中文会导致按钮失效）。
 
@@ -68,3 +93,4 @@ if r.returncode != 0:
 
 print("created:", OUT)
 print("size:", os.path.getsize(OUT), "bytes")
+print("md5:", md5(OUT))

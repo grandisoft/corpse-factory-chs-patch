@@ -28,7 +28,6 @@ CORPSE FACTORY（《尸体工厂》）的**非官方**简体中文汉化工程�
 
 > 还原方法：覆盖前请先自行备份原 `resources.assets` 与 `Elringus.Naninovel.Runtime.dll`；
 > 若已覆盖且未备份，可在 Steam 对该游戏「验证游戏文件的完整性」恢复。
-> 中文台词与原声配音已重新匹配，汉化后配音可正常播放。
 > 引擎确认框的按钮（Cancel / Delete / Continue）仍为英文——它们是输入动作标识符，改中文会导致按钮失效，故保留英文。
 
 ---
@@ -40,10 +39,7 @@ CORPSE FACTORY（《尸体工厂》）的**非官方**简体中文汉化工程�
 | `translations_complete.json` | **权威翻译表** `{英文原文: 简体中文}`，约 1.1 万条，构建注入时直接使用。 |
 | `occurrences.json` / `occurrences_v2.json` | 文本在 `resources.assets` 中的定位索引（长度前缀偏移 + pid）。`40_build_final.py` 读 `occurrences.json`，`77_add_translations.py` 读 `occurrences_v2.json`（两者内容相同）。 |
 | `cjk_subset.ttf` | 按译文实际用字从 `simhei.ttf` 子集化得到的中文字体（已嵌入 `resources.assets` 的 `AveriaSerifLibre-Regular`）。 |
-| `40_build_final.py` | 文本注入基础脚本：读取原始 `resources.assets`，注入译文并嵌入中文字体。 |
-| `142_build_voice.py` | **权威构建脚本**：在 `40_build_final.py` 基础上额外重建配音地址映射，中文台词仍对应原声配音。 |
-| `139_voice_map_build.py` / `140_voice_parse.py` / `143_voice_fill.py` / `145_voice_last.py` | 配音 ID 解析与映射生成：Naninovel 按 `PersistentHexCode("Unassigned" + AuthorId + 文本)` 定位语音，译文改变后需重建地址。 |
-| `144_verify_voice.py` | 配音地址校验：确认新 hash 已写入资源目录、旧地址无残留。 |
+| `40_build_final.py` | **权威注入构建脚本**：读取原始 `resources.assets`，注入译文并嵌入中文字体。 |
 | `76_extract_v2.py` | 全量提取器：扫描所有 MonoBehaviour 对象，抽取显示文本并生成 `occurrences_v2.json`。 |
 | `77_add_translations.py` | 补译脚本：把新增译文合并进 `translations_complete.json`。 |
 | `78_patch_dll.py` | 引擎内置提示补丁：原地等长替换 `Elringus.Naninovel.Runtime.dll` 里 3 条确认提示（覆盖 / 删除存档、返回主菜单）。 |

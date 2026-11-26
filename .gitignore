@@ -39,18 +39,6 @@ new_strings_review.txt
 # ===== Release 打包产物（含游戏衍生二进制，体积大，不入库） =====
 release/
 
-# ===== 诊断日志 / 工作区数据 =====
-*.log
-*_out.txt
-.workbuddy/
-script_lines.json
-printtext_rows.json
-text_linehash_pairs.json
-voice_occurrences.json
-voice_hits.json
-voice_formula_hits.json
-voice_last_found.json
-
 # ===== 操作系统 / 编辑器杂项 =====
 .DS_Store
 Thumbs.db

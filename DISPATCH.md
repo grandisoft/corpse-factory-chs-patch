@@ -23,7 +23,7 @@
    修改 `HANDOFF.md` 以外的任何共享文件。
 5. 每批写完可自检（只检自己这个文件，不影响他人）：
    ```
-   C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe -c "
+   python -c "
    import json,re
    d=json.load(open('translations_batch0NN.json',encoding='utf-8'))
    bad=[(k[:40],v[:50]) for k,v in d.items() if re.search(r'[A-Za-z]{3,}( [A-Za-z]{3,}){3,}', re.sub(r'<[^>]+>','',v))]

@@ -93,7 +93,7 @@
 但 **`40_build.py` 必须用带 UnityPy 的解释器**，否则报 `ModuleNotFoundError: No module named 'UnityPy'`：
 
 ```
-C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe 40_build.py translations_full.json build_progress
+python 40_build.py translations_full.json build_progress
 ```
 
 ### 部署安全措施
@@ -338,9 +338,9 @@ Managed/Elringus.Naninovel.Runtime.dll                                (1,265,152
 ```
 cd "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/_cnwork"
 # 1) 合并全部译文源（含正文 act00b）为权威表
-C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe 55_merge_complete.py
+python 55_merge_complete.py
 # 2) 从原版备份构建（必须用 40_build_final.py，不要用旧 40_build.py）
-C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe 40_build_final.py --out "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/build_final"
+python 40_build_final.py --out "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/build_final"
 #    （纯文本兜底：追加 --skip-font）
 ```
 `40_build_final.py` 做三件事：
@@ -352,7 +352,7 @@ C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe 40_bui
 
 ### 第 3 步：结构校验（**每次构建后必做，最重要**）
 ```
-C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe 80_verify.py "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/build_final/resources.assets"
+python 80_verify.py "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/build_final/resources.assets"
 ```
 输出必须含 `BAD=0`（例如 `script_objects=23 BAD=0`）。**若 `BAD>0` 说明注入产生字节错位，绝对不能部署。**
 （`80_verify.py` 逐对象走 Naninovel 元素结构：rid/className/ns/asm/flags/linehash + body，要求精确落到下一标记。
@@ -376,7 +376,7 @@ cp "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/build_final/resources.assets
 ## 6. 质检方法（每批必做）
 
 ```
-C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe -c "
+python -c "
 import json,glob,re
 merged={}
 for f in ['translations_act00b.json']+sorted(glob.glob('translations_batch*.json')):
@@ -395,13 +395,13 @@ for b in bad[:5]: print('  ',b)
 
 **最权威（必做）：结构校验，确认无字节错位损坏**
 ```
-C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe 80_verify.py "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/CORPSE FACTORY_Data/resources.assets"
+python 80_verify.py "G:/SteamLibrary/steamapps/common/CORPSE FACTORY/CORPSE FACTORY_Data/resources.assets"
 ```
 必须 `BAD=0`。此检查能抓出"进正文闪退"类损坏（旧部署文件实测 10/23 脚本对象 BAD）。
 
 辅助检查（中文命中 / 对象数）：
 ```
-C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe -c "
+python -c "
 from UnityPy import Environment
 env=Environment(r'G:/SteamLibrary/steamapps/common/CORPSE FACTORY/CORPSE FACTORY_Data/resources.assets')
 n=sum(1 for _ in env.objects)
@@ -462,8 +462,7 @@ print('objects:',n,'| scripts with Chinese:',cn,'|','OK' if n==11600 else 'FAIL'
 
 ## 10. 环境
 
-- Python：`C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe`
-- 已装依赖：`UnityPy`、`fonttools`（**必须用这个解释器**，系统 python 没有这些包）
+- Python：下文命令中的 `python` 指**已安装 `UnityPy`、`fonttools` 的解释器**（项目所用的隔离虚拟环境）；系统自带 python 通常没装这些依赖，直接裸跑会报 `ModuleNotFoundError`。
 
 ## 11. 已知待办（**翻译工作已全部完成**，以下仅剩人工收尾）
 

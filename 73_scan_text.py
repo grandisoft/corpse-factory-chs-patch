@@ -6,7 +6,6 @@ we may have missed beyond Naninovel.Script."""
 import re, json, sys
 from collections import Counter, defaultdict
 
-PY = "C:/Users/wknet/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 import UnityPy
 
 BACKUP = r"G:/SteamLibrary/steamapps/common/CORPSE FACTORY/CORPSE FACTORY_Data/backup_original/resources.assets"

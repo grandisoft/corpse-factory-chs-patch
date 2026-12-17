@@ -1,0 +1,92 @@
+[
+ {
+  "old": "1f5e919c",
+  "author": "EMI",
+  "en": "“Phew…”",
+  "zh": "“呼……”",
+  "new": "bf66c36e",
+  "en_slots_left": 9,
+  "zh_slots": 0
+ },
+ {
+  "old": "2ec1fb0b",
+  "author": "AOI",
+  "en": "“Huh…?”",
+  "zh": "“嗯……？”",
+  "new": "36f843d",
+  "en_slots_left": 28,
+  "zh_slots": 11
+ },
+ {
+  "old": "754d3df9",
+  "author": "PHONE_NORIKO",
+  "en": "“Huh…?”",
+  "zh": "“嗯……？”",
+  "new": "266b7d56",
+  "en_slots_left": 28,
+  "zh_slots": 11
+ },
+ {
+  "old": "8a567eba",
+  "author": "EMI",
+  "en": "“Huh…?”",
+  "zh": "“嗯……？”",
+  "new": "33e16f50",
+  "en_slots_left": 28,
+  "zh_slots": 11
+ },
+ {
+  "old": "8b02b433",
+  "author": "TOMOE",
+  "en": "“Phew…”",
+  "zh": "“呼……”",
+  "new": "5d898baa",
+  "en_slots_left": 9,
+  "zh_slots": 0
+ },
+ {
+  "old": "a97bb06c",
+  "author": "NORIKO",
+  "en": "“Huh…?”",
+  "zh": "“嗯……？”",
+  "new": "959fece",
+  "en_slots_left": 28,
+  "zh_slots": 11
+ },
+ {
+  "old": "aa0d28bc",
+  "author": "MOMO",
+  "en": "“Huh…?”",
+  "zh": "“嗯……？”",
+  "new": "40ffc58c",
+  "en_slots_left": 28,
+  "zh_slots": 11
+ },
+ {
+  "old": "c8fa06d2",
+  "author": "EMI",
+  "en": "“Kyaaah!”",
+  "zh": "“呀啊！”",
+  "new": "56114ac3",
+  "en_slots_left": 3,
+  "zh_slots": 0
+ },
+ {
+  "old": "f09aafd0",
+  "author": "NORIKO",
+  "en": "“Phew…”",
+  "zh": "“呼……”",
+  "new": "53998131",
+  "en_slots_left": 9,
+  "zh_slots": 0
+ },
+ {
+  "old": "f15498be",
+  "author": "SHINYA",
+  "en": "“Huh…?”",
+  "zh": "“嗯……？”",
+  "new": "d6917949",
+  "en_slots_left": 28,
+  "zh_slots": 11
+ }
+]

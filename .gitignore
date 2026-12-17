@@ -40,7 +40,9 @@ new_strings_review.txt
 release/
 build_voicetest*/
 build_audiofix/
+build_shortvoice/
 *.v200_bak
+*.v201_bak
 
 # ===== 诊断日志 / 工作区数据 =====
 *.log

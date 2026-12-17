@@ -219,8 +219,9 @@ globalgamemanagers  = build_voicetest4/globalgamemanagers.orig        (657,032 B
 Managed/Elringus.Naninovel.Runtime.dll                                (1,265,152 B,  md5 1dc329a3…)
 ```
 
-（v2.0.1 起 `resources.assets` 换成 `build_audiofix/resources.assets`，md5 `b0d50ada…`，
-与上面仅差 16 字节，见 §0.8；v2.0.0 版备份在 `_cnwork/resources.assets.v200_bak`。）
+（v2.0.1 起 `resources.assets` 换成含音量修复 + 短台词配音补齐的版本，md5 `17e94887…`；
+`globalgamemanagers` = `f0ed485a…`，见 §0.8/§0.9；v2.0.0 版备份在 `_cnwork/resources.assets.v200_bak`，
+仅音量修复的中间版在 `_cnwork/resources.assets.v201_bak`。）
 
 ## 0.8 音量滑块无法调节（2026-12-17，v2.0.1）
 
@@ -240,6 +241,38 @@ Managed/Elringus.Naninovel.Runtime.dll                                (1,265,152
   启动游戏后 `Player.log` 不再出现 `Exposed name does not exist`。
 - **同类陷阱提醒**：凡是「显示+标识」两用的字符串（按钮动作名、AudioMixer 暴露参数名、
   资源路径、PlayerPrefs/设置键）都不能随意翻译；判断标准=运行日志有没有 unknown/does not exist 类报错。
+
+## 0.9 单个词/短句台词没有配音（2026-12-17，v2.0.1 一并修）
+
+- **症状**：正文整句台词配音正常，但 `“Hmm.”`→`“嗯。”`、`“Right?!”`→`“对吧？！”`
+  这类单词/短句台词没声音。
+- **根因**：`occurrences.json` 的提取规则只收「含空格」的显示文本，单词/短句从未进入
+  `occurrences` → 也就没进入 `voice_occurrences.json`，v2.0.0 的 `voice_hash_map.json`
+  （3939 条）漏了它们。原版 4367 个配音 clip 中有 429 个未映射；这些短句被 `111_inject_missing.py`
+  补注入中文后，运行时按中文算出新 hash，而目录/索引里仍是英文 hash → 静音。
+- **定位**：穷举「作者候选 × 未进入 voc 的译文键（760 条）」求 `PersistentHexCode`，
+  命中 412 个旧 hash；再用当前 `resources.assets` 实测每个原文槽的残留数：
+  - 402 个原文槽**已全部被译文替换** → 真正需要重映射；
+  - 10 个原文槽仍残留（未实际注入译文）：`“Phew…”`(9 槽，EMI/TOMOE/NORIKO)、
+    `“Kyaaah!”`(3 槽，EMI)、`“Huh…?”`(28 槽，AOI/PHONE_NORIKO/EMI/NORIKO/MOMO/SHINYA)
+    → 游戏仍显示英文、仍按旧 hash 取音，**保留旧地址不映射**（否则反而静音）；
+  - 另有 17 个未映射 clip 是未翻译的纯符号行（如 `“...”`、`“...!”`、`“...?”`）等，
+    文本未变、旧 hash 保留即可正常工作。
+- **修复（增量，不改文本/字体/混音器/AudioClip 名）**：
+  - `151_voice_short_map.py`：生成 `voice_short_extra.json`（402 条 old→new）、
+    `voice_short_extra_detail.json`（作者/原文/译文/新 hash）、
+    `voice_short_extra_skipped.json`（10 条残留未译），并合并进 `voice_hash_map.json`（总 4341 条）；
+  - `152_build_short_voice.py`：读当前游戏目录已部署的 v2.0.1 文件 →
+    `resources.assets` pid 9174 目录地址替换 402 条 +
+    `globalgamemanagers` `ResourceManager.m_Container` key 替换 402 条 →
+    `build_shortvoice/`；等长替换，`resources.assets` 仍 47,527,072 B。
+- **验证**：`80_verify.py` → BAD=0（23 个脚本对象）；`144_verify_voice.py` →
+  映射 4341、新 hash 缺失 0、旧 hash 残留 0；自定义核对：原版 4368 目录项全部保留
+  （含 402 条新地址、27 条保留旧地址、无缺失），`globalgamemanagers` 4368 个 voice key 同步一致。
+  实机启动 `Player.log` 无异常。
+- **踩坑**：不要只看 `translations_complete.json` 有译文就映射！有些短句译文虽在表里但
+  `111_inject_missing.py` 实际没注入（如 `“Phew…”`），必须回查当前 `resources.assets`
+  确认原文长度前缀槽已消失。
 
 ## 1. 任务目标
 

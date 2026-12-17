@@ -13,10 +13,10 @@ Usage:
 import os, sys, json, uuid, urllib.request, urllib.error, urllib.parse
 
 PROJECT = "wknet1988/corpse-factory-chs-patch"
-TAG = "v2.0.0"
-NAME = "CORPSE FACTORY 简体中文汉化补丁 v2.0.0（修复配音）"
+TAG = "v2.0.1"
+NAME = "CORPSE FACTORY 简体中文汉化补丁 v2.0.1（修复音量调节）"
 ASSET = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                     "release", "CORPSE-FACTORY-CN-patch-v2.0.0.7z")
+                     "release", "CORPSE-FACTORY-CN-patch-v2.0.1.7z")
 BASE = "https://gitlab.com"
 API = BASE + "/api/v4"
 
@@ -29,7 +29,9 @@ PROJECT_DESC = (
 )
 
 RELEASE_DESC = (
-    "CORPSE FACTORY 简体中文汉化补丁 v2.0.0（开箱即用版，7z 极限压缩）\n\n"
+    "CORPSE FACTORY 简体中文汉化补丁 v2.0.1（开箱即用版，7z 极限压缩）\n\n"
+    "**v2.0.1 修复：音量滑块无法调节**——v2.0.0 把 4 个音量通道名译成中文后，Naninovel 用它们调用 AudioMixer.SetFloat，而混音器暴露参数名仍是英文（Unity 按 CRC32 存哈希），查不到 → 音量调不动。本版已把混音器暴露参数哈希同步改成中文名的 CRC32，音量界面保持中文且四路音量（主音量/音乐/音效/语音）均可正常调节。\n\n"
+    "**v2.0.0 修复：汉化后配音失效**——中文台词已重新对应原声配音。\n\n"
     "**v2.0.0 修复：汉化后配音失效**——v1.0.0 把台词译成中文后，Naninovel 按文本哈希查找语音"
     "（`PersistentHexCode(\"Unassigned\" + AuthorId + Text)`），地址对不上导致全部静音。"
     "本版已重建配音地址映射并同步改写 `resources.assets` 的语音目录与 `globalgamemanagers` 的"

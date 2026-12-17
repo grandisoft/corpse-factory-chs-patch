@@ -12,7 +12,7 @@ v2.0.0 起额外打包 globalgamemanagers —— 它保存 ResourceManager.m_Con
 import os, shutil, subprocess, hashlib
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 PKG = os.path.join(BASE, "release", "pkg3")
 OUT = os.path.join(BASE, "release", f"CORPSE-FACTORY-CN-patch-v{VERSION}.7z")
 SEVEN_ZIP = r"C:/Program Files/7-Zip/7z.exe"
@@ -47,11 +47,15 @@ for src_rel, dst_rel in FILES:
     shutil.copyfile(src, dst)
     print(f"staged {src_rel:38s} md5={md5(src)} size={os.path.getsize(src)}")
 
-README_TXT = """CORPSE FACTORY 简体中文汉化补丁 v2.0.0（开箱即用版）
+README_TXT = """CORPSE FACTORY 简体中文汉化补丁 v2.0.1（开箱即用版）
 ====================================================
 
 本补丁已打好，普通玩家无需任何编译或 Python 环境。压缩包为 7z 格式，
 请用 7-Zip / WinRAR（或 Windows 11 资源管理器）解压。
+
+【v2.0.1 更新】
+- 修复汉化后「音量滑块无法调节」的问题（音量通道名与 AudioMixer 暴露参数哈希不匹配）。
+- 仍为 3 个文件，请全部覆盖。
 
 【v2.0.0 更新】
 - 修复 v1.0.0 汉化后「配音不播放」的问题：中文台词已重新对应原声配音。
@@ -71,6 +75,7 @@ README_TXT = """CORPSE FACTORY 简体中文汉化补丁 v2.0.0（开箱即用版
 
 【已知说明】
 - 中文台词与原声配音已重新对应，汉化后配音仍可正常播放。
+- 主音量 / 音乐 / 音效 / 语音 四个音量滑块均可正常调节。
 - 引擎确认框按钮（Cancel / Delete / Continue）仍为英文，刻意为之
   （它们是输入动作标识符，改中文会导致按钮失效）。
 

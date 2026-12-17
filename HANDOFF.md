@@ -219,6 +219,28 @@ globalgamemanagers  = build_voicetest4/globalgamemanagers.orig        (657,032 B
 Managed/Elringus.Naninovel.Runtime.dll                                (1,265,152 B,  md5 1dc329a3…)
 ```
 
+（v2.0.1 起 `resources.assets` 换成 `build_audiofix/resources.assets`，md5 `b0d50ada…`，
+与上面仅差 16 字节，见 §0.8；v2.0.0 版备份在 `_cnwork/resources.assets.v200_bak`。）
+
+## 0.8 音量滑块无法调节（2026-12-17，v2.0.1）
+
+- **症状**：游戏内音量滑块拖动无效果；`Player.log` 启动即出现 4 行
+  `Exposed name does not exist: 主音量 / 背景音乐音量 / 音效音量 / 语音音量`。
+- **根因**：Naninovel `AudioConfiguration`（pid 9155）里 4 个语音通道的 `Name`
+  既是界面显示的项名，又是 `AudioMixer.SetFloat/GetFloat(name, …)` 的参数名。
+  译成中文后，Unity 在 `AudioMixerController`（pid 5932）的 `m_MixerConstant.exposedParameterNames`
+  里按 **CRC32(名字 UTF-8) 的 uint** 查不到 → SetFloat 无效 → 滑块失效。
+  原版 4 个英文名的 CRC32 与资源里的 4 个 uint 逐位相同，已核实（`zlib.crc32`）。
+- **修复**：不改中文通道名，只把混音器里这 4 个 uint 原地改成中文名的 CRC32：
+  `150_fix_audio_mixer_params.py`（输入=当前可用 `resources.assets` → `build_audiofix/`；
+  等长替换 16 字节，文件大小/其余字节完全不变）。
+  4 个值：BGM `背景音乐音量`→50728984，Master `主音量`→1688105708，
+  SFX `音效音量`→3596504114，Voice `语音音量`→3102464171。
+- **验证**：`80_verify.py` → BAD=0；`144_verify_voice.py` → 旧残留 0/新缺失 0；
+  启动游戏后 `Player.log` 不再出现 `Exposed name does not exist`。
+- **同类陷阱提醒**：凡是「显示+标识」两用的字符串（按钮动作名、AudioMixer 暴露参数名、
+  资源路径、PlayerPrefs/设置键）都不能随意翻译；判断标准=运行日志有没有 unknown/does not exist 类报错。
+
 ## 1. 任务目标
 
 把游戏 **CORPSE FACTORY**（Steam AppID 1414250，Unity 2020.3.22f1 + Naninovel 引擎）

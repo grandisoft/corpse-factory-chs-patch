@@ -48,6 +48,7 @@ CORPSE FACTORY（《尸体工厂》）的**非官方**简体中文汉化工程�
 | `147_build_voice_catalog_only.py` | **配音重映射（`resources.assets` 侧）**：在已验证的汉化版上改写语音目录项地址，不动文本与字体。 |
 | `149_patch_globalres_tree.py` | **配音重映射（`globalgamemanagers` 侧）**：用 UnityPy typetree 重写 `ResourceManager.m_Container` 里 `naninovel/voice/<hash>` 的 key。必须与 `147` 成对使用。 |
 | `144_verify_voice.py` | 配音地址校验：确认新 hash 已写入、旧地址无残留。 |
+| `150_fix_audio_mixer_params.py` | **音量修复（v2.0.1）**：把混音器 4 个暴露参数哈希改成中文通道名的 CRC32，让音量滑块重新生效。 |
 | `76_extract_v2.py` | 全量提取器：扫描所有 MonoBehaviour 对象，抽取显示文本并生成 `occurrences_v2.json`。 |
 | `77_add_translations.py` | 补译脚本：把新增译文合并进 `translations_complete.json`。 |
 | `78_patch_dll.py` | 引擎内置提示补丁：原地等长替换 `Elringus.Naninovel.Runtime.dll` 里 3 条确认提示（覆盖 / 删除存档、返回主菜单）。 |
@@ -107,6 +108,18 @@ pip install UnityPy fonttools
    覆盖为 `CORPSE FACTORY_Data/globalgamemanagers`。
    （务必保留同目录的 `resources.assets.resS` 不动。）
 
+4b. **修复音量滑块（v2.0.1 新增，必做）**
+   Naninovel `AudioConfiguration`（pid 9155）里 4 个通道名（`Master Volume` / `BGM Volume` /
+   `SFX Volume` / `Voice Volume`）译成中文后，`AudioMixer.SetFloat("主音量", …)` 查不到
+   AudioMixerController（pid 5932）里的暴露参数（Unity 用 **CRC32(name) 存成 uint**）→
+   Player.log 报 `Exposed name does not exist: 主音量`，音量滑块无效。
+   修复：**不改中文**，把这 4 个 uint 原地改成中文名的 CRC32（UTF-8）：
+   ```
+   python 150_fix_audio_mixer_params.py   # 读当前 resources.assets → build_audiofix/
+   ```
+   产物 `build_audiofix/resources.assets` 与输入**等长、仅差 16 字节**（已实测），
+   覆盖部署后重新启动游戏，`Player.log` 里不再出现 `Exposed name does not exist`。
+
 5. **汉化引擎内置确认提示**（覆盖 / 删除存档、返回主菜单）
    需要你自己的 `Elringus.Naninovel.Runtime.dll` 的一份干净备份 `*.dll.bak_patch`，然后：
    ```
@@ -134,6 +147,10 @@ pip install UnityPy fonttools
 - **`globalgamemanagers` 必须一起改**：配音资源索引在它里面。只替换 `resources.assets`
   的话，中文文本显示正常但**所有配音静音**（v1.0.0 的坑）。
 - **按钮标识符陷阱**：见上方第 5 步。
+- **音量通道名陷阱（v2.0.1 的坑）**：`AudioConfiguration` 的通道名同时充当
+  `AudioMixer.SetFloat/GetFloat` 的参数名；中文名必须同步改写混音器暴露参数哈希
+  （`150_fix_audio_mixer_params.py`），否则滑块无效但日志只报一行
+  `Exposed name does not exist`。
 - **回滚**：保留 `backup_original/` 里的 `resources.assets`、`globalgamemanagers`
   与 `*.dll.bak_patch`（原版 DLL），出问题直接覆盖回去即可。
 
@@ -141,6 +158,8 @@ pip install UnityPy fonttools
 
 ## 版本历史
 
+- **v2.0.1**（2026-12-17）：修复汉化后**音量滑块无法调节**（AudioMixer 暴露参数哈希与中文通道名不匹配）。
+  发布包 3 个文件与 v2.0.0 相同，仅 `resources.assets` 改动 16 字节。
 - **v2.0.0**（2026-11-26）：修复汉化后配音失效。重建配音地址映射，同步改写
   `resources.assets` 的语音目录与 `globalgamemanagers` 的资源索引；发布包改为 3 个文件。
 - **v1.0.0**（2026-10-29）：首个开箱即用版，文本近乎全覆盖 + 引擎确认提示汉化。
